@@ -1,0 +1,36 @@
+universe = container
+container_image = docker://staphb/kraken2:2.17.1
+
+executable = kraken2.sh
+arguments = $(request_cpus) $(sample) $(database)
+
+# Replace with the database of your choice
+database = /projects/bacteriology_tran_data/kraken_db_gtdb/
+
+# The variable $STAGING automatically recognizes your /staging/n/netid folder
+# Pay attention to the syntax with the $ and ().
+# $ENV(STAGING) points to /staging/n/netid)
+
+transfer_input_files = file://$ENV(STAGING)/reads/$(sample)_1.fastq.gz,file://$ENV(STAGING)/reads/$(sample)_2.fastq.gz
+transfer_output_files = output.txt
+transfer_output_remaps = "output.txt=file://$ENV(STAGING)/examples/$(sample)_kraken2_gtdbtk_output.txt"
+
+log = logs/kraken2_$(cluster)_$(process).log
+error = logs/kraken2_$(cluster)_$(process).err
+output = logs/kraken2_$(cluster)_$(process).out
+
+Requirements = (HasCHTCStaging == true) && (OpSysMajorVer > 7) && (HasChtcProjects == true)
+
+request_cpus = 12
+request_memory = 100GB
+request_disk = 10GB
+
+retry_request_memory = RequestMemory * 2
+
+queue sample from (
+	ERR1924590
+#	ERR2653804
+#	ERR2653803
+#	ERR2653802
+#	ERR2653801
+)

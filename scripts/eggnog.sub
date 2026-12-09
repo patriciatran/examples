@@ -1,0 +1,26 @@
+container_image = file:///projects/bacteriology_tran_data/apptainer/eggnog.sif
+
+executable = eggnog.sh
+
+arguments = $(sample) $(request_cpus) $(database)
+
+database=/projects/bacteriology_tran_data/eggnog
+
+log = logs/eggnog_$(Cluster)_$(Process).log
+error = logs/eggnog_$(Cluster)_$(Process).err
+output = logs/eggnog_$(Cluster)_$(Process).out
+
+# # The variable $STAGING automatically recognizes your /staging/n/netid folder
+# $ENV(STAGING) points to /staging/n/netid)
+   
+transfer_input_files = file://$ENV(STAGING)/examples/$(sample).fa
+transfer_output_files = $(sample)_emapper.tar.gz
+transfer_output_remaps = "$(sample)_emapper.tar.gz=file://$ENV(STAGING)/examples/$(sample)_emapper.tar.gz"
+
+request_cpus = 20
+request_memory = 16GB
+request_disk = 16GB
+   
+queue sample from (
+	sample_0_maxbin2.001
+)
