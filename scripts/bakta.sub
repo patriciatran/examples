@@ -1,0 +1,26 @@
+container_image = file:///projects/bacteriology_tran_data/apptainer/bakta1.10.3.sif
+
+executable = bakta.sh
+
+database = /projects/bacteriology_tran_data/bakta/db/
+ 
+arguments = $(genome) $(request_cpus) $(database)
+
+requirements = (HasCHTCStaging == true) && (HasChtcProjects == true)
+		
+log = logs/bakta1.10.3_$(genome).log
+error = logs/bakta1.10.3_$(genome).err
+output = logs/bakta1.10.3_$(genome).out
+
+transfer_input_files = file://$ENV(STAGING)/examples/$(genome).fa
+#transfer_input_files = file://$ENV(STAGING)/$(reference)_assembly.fasta
+transfer_output_files =  bakta_$(genome).tar.gz
+transfer_output_remaps = "bakta_$(genome).tar.gz=file://$ENV(STAGING)/examples/bakta_$(genome)_1.10.3.tar.gz"
+
+request_cpus = 8
+request_memory = 50GB
+request_disk = 25GB
+   
+queue genome from (
+	sample_0_maxbin2.001
+)
